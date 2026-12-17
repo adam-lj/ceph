@@ -417,9 +417,11 @@ def task(ctx, config):
                 # balancer (reef), an msr EC profile (squid) or the suite's
                 # initial setting may have left it lower. Release names
                 # sort alphabetically, so only raise it, never lower it.
+                # Also run it when already vampire: only the command sets
+                # the osdmap flag the mon checks, the initial setting doesn't.
                 dump = json.loads(manager.raw_cluster_cmd(
                     'osd', 'dump', '--format=json'))
-                if dump['require_min_compat_client'] < 'vampire':
+                if dump['require_min_compat_client'] <= 'vampire':
                     manager.raw_cluster_cmd(
                         'osd', 'set-require-min-compat-client', 'vampire')
             tests = {}
